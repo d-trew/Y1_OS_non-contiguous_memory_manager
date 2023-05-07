@@ -10,25 +10,30 @@ public class Memory {
 	/**
 	 * Declare private variables and use the following methods and new methods to access them
 	 */
-	private final int OSsize;
-	private final int total_size;
-	private final List<Process> processes;
-	private final List<Segment> memory;
+	private int OSsize;
+	private int total_size;
+	private List<Process> processes;
+	private List<Segment> memory;
 
 	/**
 	 * Main Memory Constructor
 	 * @param size is total memory size
 	 */
 	public Memory(int size, int os_size) {
-	    this.total_size = size;
-	    this.OSsize = os_size;
-	    this.processes = new LinkedList<>();
-	    // each part of memory is a segment
-	    // this.memory = new ArrayList<>(size-os_size);
-	    this.memory = new ArrayList<>(size);
-	    for (int i = 0; i < size; i++) {
-	        memory.add(null);
-	    }
+		if(size>os_size) {
+			this.total_size = size;
+		    this.OSsize = os_size;
+		    this.processes = new LinkedList<>();
+		    // each part of memory is a segment
+		    // this.memory = new ArrayList<>(size-os_size);
+		    this.memory = new ArrayList<>(size);
+		    for (int i = 0; i < size; i++) {
+		        memory.add(null);
+		    }
+		}else {
+			System.out.println("Invalid OS size compared to total size");
+		}
+	    
 	}
 
 	/**
@@ -40,7 +45,7 @@ public class Memory {
 	    // make sure segments of a process are only allocated to the memory once
 	    // i.e, only allocate segments that aren't loaded in the memory
 	    for (Segment segment : process.getSegmentTable().getSegments()) {
-	        if (segment.getBase() == -1 && segment.getAllocated()==false) {
+	        if (segment.getBase() == -1 && segment.getValidInvalid()==false) {
 	            allocate(process, segment);
 	        }
 	    }
@@ -60,7 +65,7 @@ public class Memory {
 	            if (base == -1) {
 	                base = i;
 	            }
-	            if (i - base == seg.getSize() - 1) {
+	            if (i - base == seg.getLimit() - 1) {
 	            	// for each part of memory used by the segment the corresponding
 	            	// part of the array list is set to that segment
 	            	seg.setBase(base);
@@ -75,7 +80,7 @@ public class Memory {
 
 	                // Update the segment table of the process
 	                p.getSegmentTable().updateSegment(seg);
-	                seg.setAllocated(true);
+	                seg.setValidInvalid(true);
 	                return;
 	            }
 	        } else {
@@ -96,15 +101,15 @@ public class Memory {
 	    if (seg.getBase() == -1) {
 	        return -1;
 	    }
-	    for (int i = seg.getBase(); i < seg.getBase() + seg.getSize(); i++) {
+	    for (int i = seg.getBase(); i < seg.getBase() + seg.getLimit(); i++) {
 	        memory.set(i, null);
 	    }
 	    seg.setBase(-1);
 	    p.getSegmentTable().updateSegment(seg);
-	    seg.setAllocated(false);
+	    seg.setValidInvalid(false);
 	    boolean allDeallocated=true;
 	    for(Segment s : p.getSegmentTable().getSegments()) {
-	    	if(s.getAllocated()==true) {
+	    	if(s.getValidInvalid()==true) {
 	    		allDeallocated=false;
 	    	}
 	    }
@@ -149,12 +154,12 @@ public class Memory {
 	    }
 
 	    for (Segment s : p.getSegmentTable().getSegments()) {
-	        if (s.getSize() > freeMemory) {
+	        if (s.getLimit() > freeMemory) {
 	            System.out.println("Error: Not enough memory available to resize segment " + s.getId() + " of process " + p.getPID());
 	            return -1;
 	        } else {
-	            s.setSize(freeMemory);
-	            freeMemory -= s.getSize();
+	            s.setLimit(freeMemory);
+	            freeMemory -= s.getLimit();
 	        }
 	    }
 	    return 1;
@@ -184,10 +189,10 @@ public class Memory {
 
 	        // Iterate through all segments in the process
 	        for (Segment seg : segTable.getSegments()) {
-	        	if(seg.getAllocated()==true) {
+	        	if(seg.getValidInvalid()==true) {
 	        		System.out.println("Segment ID: " + seg.getId());
 		            System.out.println("Base Address: " + seg.getBase());
-		            System.out.println("Segment Size: " + seg.getSize());
+		            System.out.println("Segment Size: " + seg.getLimit());
 	        	}
 	        }
 	    }
@@ -200,12 +205,12 @@ public class Memory {
 
 	        // Iterate through all segments in the process
 	        for (Segment seg : segTable.getSegments()) {
-	        	if(seg.getAllocated()==true) {
+	        	if(seg.getValidInvalid()==true) {
 	        		if (seg.getBase() > lastAddress) {
 		                int holeSize = seg.getBase() - lastAddress;
 		                System.out.println("Hole starting at address " + lastAddress + ", size: " + holeSize);
 		            }
-		            lastAddress = seg.getBase() + seg.getSize();
+		            lastAddress = seg.getBase() + seg.getLimit();
 	        	}
 	        }
 	    }
