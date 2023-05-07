@@ -40,7 +40,7 @@ public class Memory {
 	    // make sure segments of a process are only allocated to the memory once
 	    // i.e, only allocate segments that aren't loaded in the memory
 	    for (Segment segment : process.getSegmentTable().getSegments()) {
-	        if (segment.getBase() == -1) {
+	        if (segment.getBase() == -1 && segment.getAllocated()==false) {
 	            allocate(process, segment);
 	        }
 	    }
