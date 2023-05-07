@@ -13,6 +13,9 @@ public class Main {
 
 		//Create Memory with 1024 bytes total memory, and 124 bytes of OS memory
 		// Your code might look differently
+		//Unnacaptable memory
+		Memory invalidM = new Memory(1024, 2000);
+		//Acceptable memory
 		Memory M = new Memory(1024, 124);
 		// Show how the memory looks before we do anything
 		System.out.println("Initial Main memory state:");
