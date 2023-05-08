@@ -32,13 +32,13 @@ public class Main {
         System.out.println("Add Segment [P1, S1] to Main Memory from Process " + p1.toString());
         System.out.println("+ State Before");
         M.memoryState(); // show how the memory looks after the operations
-        p1.segmentTable(); // show how the segment table looks after the operations
+        p1.formattedSegmentTable(); // show how the segment table looks after the operations
 
         M.allocate(p1, p1.getSegment(1)); // or some variant of this form to add Segment S1 of P1 in main memory
         
         System.out.println("- State After");
         M.memoryState(); // show how the memory looks after the operations
-        p1.segmentTable(); // show how the segment table looks after the operations
+        p1.formattedSegmentTable(); // show how the segment table looks after the operations
 
 
         // Next, allocate all segments from P1 into memory
@@ -46,7 +46,7 @@ public class Main {
         // Note that P1.S1 is already in the memory. Each segment can only be added once
         System.out.println("Add all segments of P1 to Main Memory .");
         M.allocate(p1); // or some variant of this form to all Segments of P1 in main memory.
-        p1.segmentTable(); // show how the segment table looks after the operations
+        p1.formattedSegmentTable(); // show how the segment table looks after the operations
 
         M.memoryState(); // show how the memory looks after the operations
         // you can add P2 and P3 in here 
@@ -54,23 +54,52 @@ public class Main {
         
 		System.out.println("Deallocate segment [P1 S1] from the main memory ");
 		M.deallocate(p1,p1.getSegment(1));
-		p1.segmentTable();
+		p1.formattedSegmentTable();
 		M.memoryState();
 
 		System.out.println("Deallocate P1 from the main memory");
 		M.deallocate(p1);
-		p1.segmentTable();
+		p1.formattedSegmentTable();
 		M.memoryState();
 		
 		
 		System.out.println("Resize Process " + p3.toString());
 		p2.resize("10, -30, 40, 10, -20");		
-		p2.segmentTable();
+		p2.formattedSegmentTable();
 		M.memoryState();
 		
 		
         System.out.println("End Component B.1");
         
+        System.out.println("Start Component B.2.1");
+        p1.formattedSegmentTable();
+        System.out.println("Allocate all segments of P1");
+        System.out.println();
+        M.allocate(p1);
+        p1.formattedSegmentTable();
+        System.out.println("Deallocate segment 1 of P1");
+        System.out.println();
+        M.deallocate(p1, p1.getSegment(1));
+        p1.formattedSegmentTable();
+        p2.formattedSegmentTable();
+        System.out.println("Allocate segment 2 of P2");
+        System.out.println();
+        M.allocate(p2, p2.getSegment(2));
+        p2.formattedSegmentTable();
+        System.out.println("Deallocate segment 2 of P2");
+        System.out.println();
+        M.deallocate(p2, p2.getSegment(2));
+        p2.formattedSegmentTable();
+        p3.formattedSegmentTable();
+        System.out.println("Allocate all segments of P3");
+        System.out.println();
+        M.allocate(p3);
+        p3.formattedSegmentTable();
+        System.out.println("Deallocate all segments of P3");
+        System.out.println();
+        M.deallocate(p3);
+        p3.formattedSegmentTable();
+        System.out.println("End Component B.2.1");
         
         System.out.println("Start Component B.2.2");
      // create a new process for tasks B.2.2

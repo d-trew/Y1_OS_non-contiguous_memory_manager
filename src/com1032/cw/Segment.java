@@ -5,15 +5,15 @@ package com1032.cw;
 
 public class Segment {
 	private int id; // the id of the segment
-	private int size; // the size of the segment
+	private int limit; // the size of the segment
 	private int base;
-	private boolean allocated;
+	private boolean validInvalidBit;
 	/**
 	 * default constructor of a Segment
 	 */
 	public Segment() {
 	    this.id = 0;
-	    this.size = 0;
+	    this.limit = 0;
 	    
 	}
 	
@@ -25,18 +25,18 @@ public class Segment {
 	public Segment(int segmentID, int size) {
 	    super();
 	    id = segmentID;
-	    this.size = size;
+	    this.limit = size;
 	    base=-1;
 	}
 	public int getId() {
 		return id;
 	}
 
-	public int getSize() {
-		return size;
+	public int getLimit() {
+		return limit;
 	}
-	public void setSize(int size) {
-		this.size=size;
+	public void setLimit(int size) {
+		this.limit=size;
 	}
 	public void setBase(int base) {
 		this.base=base;
@@ -45,13 +45,18 @@ public class Segment {
 		// TODO Auto-generated method stub
 		return base;
 	}
-	public void setAllocated(boolean allocated) {
-		this.allocated=allocated;
+	public void setValidInvalid(boolean validInvalidBit) {
+		this.validInvalidBit=validInvalidBit;
 	}
-	public boolean getAllocated() {
-		return allocated;
+	public boolean getValidInvalid() {
+		return validInvalidBit;
 	}
 	public String toString() {
-	    return "Segment ID: " + id + ", Size: " + size+", Allocated: "+ allocated;
+		if(validInvalidBit == true) {
+			return "   " + id + "\t|\t" + base + "\t|\t" + limit+"\t|\t"+ 1;
+		}else {
+			return "   " + id + "\t|\t" + base + "\t|\t" + limit+"\t|\t"+ 0;
+		}
+	    
 	}
 }

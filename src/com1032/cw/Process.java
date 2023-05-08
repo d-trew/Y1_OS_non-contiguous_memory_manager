@@ -32,29 +32,6 @@ public class Process {
      * Resize the process by adding or removing segments
      * @param segments the new list of segment sizes
      */
-//    public void resize(String segments) {
-//        ArrayList<Segment> segmentList = new ArrayList<>();
-//
-//        // Parse the input string to get the new segment sizes
-//        Parser P = new Parser();
-//        ArrayList<String>[] list = P.parseInputString(segments);
-//
-//        // Create a new segment object for each new segment size and add it to the segment list
-//        for (int id = 1; id < list.length; id++) {
-//            int segmentSize = Integer.valueOf(list[id].get(0));
-//            Segment segment = new Segment(id, segmentSize);
-//            segmentList.add(segment);
-//        }
-//
-//        int newSize=0;
-//        // for each int parsed into the function, the old segments will be updated
-//        for(int i=0;i<segmentList.size();i++) {
-//        	newSize = segmentTable.getSegments().get(i).getSize()+segmentList.get(i).getSize();
-//        	segmentTable.setSegment(i, newSize);
-//        }
-//        // Set the new segment list for the process
-//        segmentTable.setSegmentList(segmentList);
-//    }
     public void resize(String segments) {
         ArrayList<Segment> segmentList = new ArrayList<>();
 
@@ -71,8 +48,8 @@ public class Process {
 
         // Update the sizes of the existing segments
         for (int i = 0; i < segmentList.size(); i++) {
-            int newSize = segmentTable.getSegments().get(i).getSize() + Integer.valueOf(list[i].get(0));
-            segmentTable.getSegments().get(i).setSize(newSize);
+            int newSize = segmentTable.getSegments().get(i).getLimit() + Integer.valueOf(list[i].get(0));
+            segmentTable.getSegments().get(i).setLimit(newSize);
         }
     }
 
@@ -89,7 +66,7 @@ public class Process {
     /**
      * Print the details of the segments of the process
      */
-    public void segmentTable() {
+    public void formattedSegmentTable() {
         System.out.println("Segment Table for Process " + pid + ":");
         System.out.println(segmentTable.toString());
     }
@@ -108,7 +85,7 @@ public class Process {
 	public int getMemoryUsage() {
 		int totalSize = 0;
 		for (Segment s : segmentTable.getSegments()) {
-			totalSize += s.getSize();
+			totalSize += s.getLimit();
 		}
 		return totalSize;
 	}

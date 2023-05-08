@@ -38,7 +38,7 @@ public class SegmentTable {
 	 * Display the details of all of the segments in the table
 	 */
 	public String toString() {
-		String output = "Segment table details:\n";
+		String output = "Segment table details:\n  Sid\t|      Base\t|     Limit\t| valid-invalid\n";
 		for (Segment seg : segments) {
 			output += seg.toString() + "\n";
 		}
@@ -67,7 +67,7 @@ public class SegmentTable {
 	public void setSegment(int segmentID, int newSize) {
 		for(Segment s : segments) {
 			if(s.getId()==segmentID) {
-				s.setSize(newSize);
+				s.setLimit(newSize);
 			}
 		}
 		
