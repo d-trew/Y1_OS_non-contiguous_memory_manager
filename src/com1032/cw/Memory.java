@@ -1,8 +1,11 @@
 package com1032.cw;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 
 
 //The Memory Class 
@@ -14,18 +17,21 @@ public class Memory {
 	private int total_size;
 	private List<Process> processes;
 	private List<Segment> memory;
+	private HashMap<String, Integer> tlb;
+	private int tlbSize = 5;
+
 
 	/**
 	 * Main Memory Constructor
 	 * @param size is total memory size
 	 */
 	public Memory(int size, int os_size) {
-		if(size>os_size) {
+		if(size>os_size&&size>0&&os_size>0) {
 			this.total_size = size;
 		    this.OSsize = os_size;
 		    this.processes = new LinkedList<>();
 		    // each part of memory is a segment
-		    // this.memory = new ArrayList<>(size-os_size);
+		    this.tlb = new HashMap<>();
 		    this.memory = new ArrayList<>(size);
 		    for (int i = 0; i < size; i++) {
 		        memory.add(null);
@@ -134,12 +140,6 @@ public class Memory {
 	    return 1;
 	}
 
-	// TODO : method
-	/**
-	 * the process p will be updated
-	 * @param p the input process to be updated/resized
-	 * @return return 1 if successful, -1 otherwise with an error message
-	 */
 	/**
 	 * Resizes the segments of a process to fit into memory
 	 * @param p the process to be resized
@@ -165,6 +165,80 @@ public class Memory {
 	    return 1;
 	}
 
+//	public void compactMemory() {
+//	    List<Segment> holes = new ArrayList<>();
+//	    int lastAddress = OSsize;
+//	    int holeID = 0;
+//	    // Find all the holes in memory
+//	    for (Process p : processes) {
+//	        SegmentTable segTable = p.getSegmentTable();
+//
+//	        for (Segment seg : segTable.getSegments()) {
+//	            if (seg.getValidInvalid() == false) {
+//	                if (seg.getBase() > lastAddress) {
+//	                    int holeSize = seg.getBase() - lastAddress;
+//	                    holes.add(new Segment(holeID, holeSize, "rw-"));
+//	                    holeID++;
+//	                }
+//	                lastAddress = seg.getBase() + seg.getLimit();
+//	            }
+//	        }
+//	    }
+//
+//	    // Check if compaction is necessary
+//	    if (holes.isEmpty()) {
+//	        System.out.println("No fragmented memory blocks found. Compaction not required.");
+//	        return;
+//	    }
+//
+//	    // Move the holes to the end of memory
+//	    int compactedAddress = total_size - 1;
+//	    for (Segment hole : holes) {
+//	        int holeSize = hole.getLimit();
+//	        for (int i = hole.getBase(); i < hole.getBase() + holeSize; i++) {
+//	            Segment seg = memory.get(i);
+//	            if (seg != null) {
+//	                seg.setBase(compactedAddress - seg.getLimit() + 1);
+//	                memory.set(compactedAddress--, seg);
+//	            }
+//	        }
+//	    }
+//
+//	    // Fill the remaining memory with null
+//	    for (int i = lastAddress; i <= compactedAddress; i++) {
+//	        memory.set(i, null);
+//	    }
+//
+//	    System.out.println("Running compaction...");
+//	    memoryState();
+//	}
+	public void compactMemory() {
+        List<Segment> compactedMemory = new ArrayList<>(total_size);
+        for (int i = 0; i < total_size; i++) {
+            compactedMemory.add(null);
+        }
+
+        int nextAddress = OSsize;
+        for (Process p : processes) {
+            SegmentTable segTable = p.getSegmentTable();
+
+            for (Segment seg : segTable.getSegments()) {
+                if (seg.getValidInvalid()) {
+                    int base = nextAddress;
+                    int limit = seg.getLimit();
+                    seg.setBase(base);
+
+                    for (int i = base; i < base + limit; i++) {
+                        compactedMemory.set(i, seg);
+                    }
+                }
+
+                memory = compactedMemory;
+            }
+        }
+	}
+
+	
 	public int getFreeMemory() {
 		//int usedMemory = 0;
 	    int usedMemory = OSsize;
@@ -193,6 +267,7 @@ public class Memory {
 	        		System.out.println("Segment ID: " + seg.getId());
 		            System.out.println("Base Address: " + seg.getBase());
 		            System.out.println("Segment Size: " + seg.getLimit());
+		            System.out.println("Permissions: " + seg.getPermissions());
 	        	}
 	        }
 	    }

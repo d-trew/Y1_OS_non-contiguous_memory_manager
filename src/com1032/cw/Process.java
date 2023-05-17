@@ -18,10 +18,11 @@ public class Process {
         Parser P = new Parser();
         ArrayList<String>[] list = P.parseInputString(processString);
 
-        // Create a new segment object for each segment size and add it to the segment list
+        // Create a new segment object for each segment size and permissions, and add it to the segment list
         for (int id = 1; id < list.length; id++) {
             int segmentSize = Integer.valueOf(list[id].get(0));
-            Segment segment = new Segment(id, segmentSize);
+            String permissions = (list[id].size() > 1) ? list[id].get(1) : ""; // Check if permissions value exists
+            Segment segment = new Segment(id, segmentSize, permissions);
             segmentList.add(segment);
         }
 
@@ -42,14 +43,19 @@ public class Process {
         // Create a new segment object for each new segment size and add it to the segment list
         for (int id = 1; id < list.length; id++) {
             int segmentSize = Integer.valueOf(list[id].get(0));
-            Segment segment = new Segment(id, segmentSize);
+            String permissions = (list[id].size() > 1) ? list[id].get(1) : "---";
+            Segment segment = new Segment(id, segmentSize, permissions);
             segmentList.add(segment);
         }
-
+        
         // Update the sizes of the existing segments
         for (int i = 0; i < segmentList.size(); i++) {
             int newSize = segmentTable.getSegments().get(i).getLimit() + Integer.valueOf(list[i].get(0));
-            segmentTable.getSegments().get(i).setLimit(newSize);
+            if(newSize<0) {
+            	System.out.println("Segment "+ i+" cannot be resized as the new size is < 0");
+            }else {
+                segmentTable.getSegments().get(i).setLimit(newSize);
+            }
         }
     }
 
@@ -60,7 +66,7 @@ public class Process {
      * @return the segment with the specified ID, or null if not found
      */
     public Segment getSegment(int id) {
-        return segmentTable.getSegment(id);
+    	return segmentTable.getSegment(id);
     }
 
     /**
