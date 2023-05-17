@@ -44,31 +44,59 @@ public class SegmentTable {
 		}
 		return output;
 	}
-	public void setSegmentList(ArrayList<Segment> segments) {
-		this.segments=segments;
-	}
-
-	public int getNumSegments() {
-		return segments.size();
-	}
-	public ArrayList<Segment> getSegments(){
-		return segments;
-	}
-
-	public void updateSegment(Segment seg) {
-		for(Segment s : segments) {
-			if(s.getId()==seg.getId()) {
-				s=seg;
-			}
-		}
-		
-	}
 	
-	public void setSegment(int segmentID, int newSize) {
-		for(Segment s : segments) {
-			if(s.getId()==segmentID) {
-				s.setLimit(newSize);
-			}
-		}
+	/**
+	 * Sets the list of segments in the segment table.
+	 * 
+	 * @param segments The list of segments to set.
+	 */
+	public void setSegmentList(ArrayList<Segment> segments) {
+	    this.segments = segments;
 	}
+
+	/**
+	 * Retrieves the number of segments in the segment table.
+	 * 
+	 * @return The number of segments in the segment table.
+	 */
+	public int getNumSegments() {
+	    return segments.size();
+	}
+
+	/**
+	 * Retrieves the list of segments in the segment table.
+	 * 
+	 * @return The list of segments in the segment table.
+	 */
+	public ArrayList<Segment> getSegments() {
+	    return segments;
+	}
+
+	/**
+	 * Updates a segment in the segment table with the provided segment.
+	 * 
+	 * @param seg The segment to update.
+	 */
+	public void updateSegment(Segment seg) {
+	    for (Segment s : segments) {
+	        if (s.getId() == seg.getId()) {
+	            s = seg;
+	        }
+	    }
+	}
+
+	/**
+	 * Sets the size of a specific segment in the segment table.
+	 * 
+	 * @param segmentID The ID of the segment to set the size for.
+	 * @param newSize   The new size to set for the segment.
+	 */
+	public void setSegment(int segmentID, int newSize) {
+	    for (Segment s : segments) {
+	        if (s.getId() == segmentID) {
+	            s.setLimit(newSize);
+	        }
+	    }
+	}
+
 }

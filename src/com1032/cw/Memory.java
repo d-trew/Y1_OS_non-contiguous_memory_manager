@@ -2,7 +2,6 @@ package com1032.cw;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -13,12 +12,12 @@ public class Memory {
 	/**
 	 * Declare private variables and use the following methods and new methods to access them
 	 */
-	private int OSsize;
-	private int total_size;
-	private List<Process> processes;
-	private List<Segment> memory;
-	private HashMap<String, Integer> tlb;
-	private int tlbSize = 5;
+	private int OSsize; // size of os
+	private int total_size; // total memory size
+	private List<Process> processes; // all the processes created
+	private List<Segment> memory; // all the segments in memory
+	private HashMap<String, Integer> tlb; // hashmap for tlb
+	private int tlbSize = 5; // amount if segments that can be stored in tlb
 
 
 	/**
@@ -102,17 +101,22 @@ public class Memory {
 	 */
 	public int deallocate(Process p, Segment seg) {
 		if(!processes.contains(p)) {
-			return -1;
+			return -1; // Process is not present in the memory
 		}
 	    if (seg.getBase() == -1) {
-	        return -1;
+	        return -1; // Segment is not allocated in the memory
 	    }
+	    
+	    // Deallocate the memory occupied by the segment
 	    for (int i = seg.getBase(); i < seg.getBase() + seg.getLimit(); i++) {
 	        memory.set(i, null);
 	    }
-	    seg.setBase(-1);
+	    
+	    seg.setBase(-1); // Reset the base address of the segment
 	    p.getSegmentTable().updateSegment(seg);
-	    seg.setValidInvalid(false);
+	    seg.setValidInvalid(false); // Set the segment as invalid
+	    
+	    // Check if all segments of the process are deallocated
 	    boolean allDeallocated=true;
 	    for(Segment s : p.getSegmentTable().getSegments()) {
 	    	if(s.getValidInvalid()==true) {
@@ -120,9 +124,9 @@ public class Memory {
 	    	}
 	    }
 	    if(allDeallocated==true) {
-	    	processes.remove(p);
+	    	processes.remove(p); // Remove the process from the list if all segments are deallocated
 	    }
-	    return 1;
+	    return 1; // Deallocation successful
 	}
 
 	/**
@@ -141,106 +145,77 @@ public class Memory {
 	}
 
 	/**
-	 * Resizes the segments of a process to fit into memory
+	 * Resizes the segments of a process to fit into available memory
+	 *
 	 * @param p the process to be resized
-	 * @return 1 if successful, -1 otherwise with an error message
+	 * @return 1 if resizing is successful, -1 otherwise
 	 */
 	public int resizeProcess(Process p) {
 	    int freeMemory = getFreeMemory();
 
 	    if (freeMemory < p.getMemoryUsage()) {
 	        System.out.println("Error: Not enough memory available to resize process");
-	        return -1;
+	        return -1; // Insufficient memory to resize the process
 	    }
 
+	    // Iterate through all segments of the process
 	    for (Segment s : p.getSegmentTable().getSegments()) {
 	        if (s.getLimit() > freeMemory) {
 	            System.out.println("Error: Not enough memory available to resize segment " + s.getId() + " of process " + p.getPID());
-	            return -1;
+	            return -1; // Insufficient memory to resize a specific segment
 	        } else {
-	            s.setLimit(freeMemory);
-	            freeMemory -= s.getLimit();
+	            s.setLimit(freeMemory); // Resize the segment to fit available memory
+	            freeMemory -= s.getLimit(); // Reduce the free memory size accordingly
 	        }
 	    }
-	    return 1;
+
+	    return 1; // Resizing successful
 	}
 
-//	public void compactMemory() {
-//	    List<Segment> holes = new ArrayList<>();
-//	    int lastAddress = OSsize;
-//	    int holeID = 0;
-//	    // Find all the holes in memory
-//	    for (Process p : processes) {
-//	        SegmentTable segTable = p.getSegmentTable();
-//
-//	        for (Segment seg : segTable.getSegments()) {
-//	            if (seg.getValidInvalid() == false) {
-//	                if (seg.getBase() > lastAddress) {
-//	                    int holeSize = seg.getBase() - lastAddress;
-//	                    holes.add(new Segment(holeID, holeSize, "rw-"));
-//	                    holeID++;
-//	                }
-//	                lastAddress = seg.getBase() + seg.getLimit();
-//	            }
-//	        }
-//	    }
-//
-//	    // Check if compaction is necessary
-//	    if (holes.isEmpty()) {
-//	        System.out.println("No fragmented memory blocks found. Compaction not required.");
-//	        return;
-//	    }
-//
-//	    // Move the holes to the end of memory
-//	    int compactedAddress = total_size - 1;
-//	    for (Segment hole : holes) {
-//	        int holeSize = hole.getLimit();
-//	        for (int i = hole.getBase(); i < hole.getBase() + holeSize; i++) {
-//	            Segment seg = memory.get(i);
-//	            if (seg != null) {
-//	                seg.setBase(compactedAddress - seg.getLimit() + 1);
-//	                memory.set(compactedAddress--, seg);
-//	            }
-//	        }
-//	    }
-//
-//	    // Fill the remaining memory with null
-//	    for (int i = lastAddress; i <= compactedAddress; i++) {
-//	        memory.set(i, null);
-//	    }
-//
-//	    System.out.println("Running compaction...");
-//	    memoryState();
-//	}
+
+
+	/**
+	 * Compacts the memory by shifting all valid segments to form a contiguous block
+	 * and updates the memory accordingly.
+	 */
 	public void compactMemory() {
-        List<Segment> compactedMemory = new ArrayList<>(total_size);
-        for (int i = 0; i < total_size; i++) {
-            compactedMemory.add(null);
-        }
+	    // Create a new memory list for compacted memory
+	    List<Segment> compactedMemory = new ArrayList<>(total_size);
+	    for (int i = 0; i < total_size; i++) {
+	        compactedMemory.add(null);
+	    }
 
-        int nextAddress = OSsize;
-        for (Process p : processes) {
-            SegmentTable segTable = p.getSegmentTable();
+	    int nextAddress = OSsize; // Next available address for compacted memory
 
-            for (Segment seg : segTable.getSegments()) {
-                if (seg.getValidInvalid()) {
-                    int base = nextAddress;
-                    int limit = seg.getLimit();
-                    seg.setBase(base);
+	    // Iterate through all processes in the memory
+	    for (Process p : processes) {
+	        SegmentTable segTable = p.getSegmentTable();
 
-                    for (int i = base; i < base + limit; i++) {
-                        compactedMemory.set(i, seg);
-                    }
-                }
+	        // Iterate through all segments in the process
+	        for (Segment seg : segTable.getSegments()) {
+	            if (seg.getValidInvalid()) {
+	                int base = nextAddress; // Set the base address for the segment
+	                int limit = seg.getLimit(); // Get the segment's limit size
 
-                memory = compactedMemory;
-            }
-        }
+	                seg.setBase(base); // Update the segment's base address
+
+	                // Copy the segment to compacted memory starting from the base address
+	                for (int i = base; i < base + limit; i++) {
+	                    compactedMemory.set(i, seg);
+	                }
+	            }
+
+	            memory = compactedMemory; // Update the memory with the compacted memory
+	        }
+	    }
 	}
 
-	
+
+	/**
+	 * calculate unused memory
+	 * @return
+	 */
 	public int getFreeMemory() {
-		//int usedMemory = 0;
 	    int usedMemory = OSsize;
 	    for (Process p : processes) {
 	        usedMemory += p.getMemoryUsage();

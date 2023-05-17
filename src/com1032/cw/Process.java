@@ -2,13 +2,12 @@ package com1032.cw;
 
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class Process {
 
     private static int pidCounter = 0; // counter for generating process IDs
     private int pid; // the ID of the process
-    private SegmentTable segmentTable;
+    private SegmentTable segmentTable; // the segment table of the process
 
     public Process(String processString) {
         pid = ++pidCounter;
@@ -85,17 +84,35 @@ public class Process {
         return "Process " + pid + " with " + segmentTable.getNumSegments() + " segments";
     }
 
-	public SegmentTable getSegmentTable() {
-		return segmentTable;
-	}
-	public int getMemoryUsage() {
-		int totalSize = 0;
-		for (Segment s : segmentTable.getSegments()) {
-			totalSize += s.getLimit();
-		}
-		return totalSize;
-	}
-	public int getPID() {
-		return pid;
-	}
+    /**
+     * Retrieves the segment table associated with the process.
+     * 
+     * @return The segment table of the process.
+     */
+    public SegmentTable getSegmentTable() {
+        return segmentTable;
+    }
+
+    /**
+     * Calculates and returns the total memory usage of the process.
+     * 
+     * @return The total memory usage of the process.
+     */
+    public int getMemoryUsage() {
+        int totalSize = 0;
+        for (Segment s : segmentTable.getSegments()) {
+            totalSize += s.getLimit();
+        }
+        return totalSize;
+    }
+
+    /**
+     * Retrieves the process ID (PID) of the process.
+     * 
+     * @return The process ID (PID) of the process.
+     */
+    public int getPID() {
+        return pid;
+    }
+
 }
